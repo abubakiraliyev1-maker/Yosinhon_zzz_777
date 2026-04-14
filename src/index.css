@@ -1,0 +1,72 @@
+@import "tailwindcss";
+
+@theme {
+  --color-bg: #323437;
+  --color-main: #646669;
+  --color-caret: #e2b714;
+  --color-sub: #2c2e31;
+  --color-text: #d1d0c5;
+  --color-error: #ca4754;
+  --color-error-extra: #7e2a33;
+  --color-correct: #d1d0c5;
+  
+  --font-mono: "JetBrains Mono", "Roboto Mono", monospace;
+  --font-sans: "Inter", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-bg text-main font-mono transition-colors duration-200;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    @apply bg-caret text-bg;
+  }
+}
+
+.word {
+  @apply relative inline-block mr-[0.6em] mb-[0.3em] text-2xl;
+}
+
+.char {
+  @apply relative transition-colors duration-75;
+  will-change: color;
+}
+
+.char.correct {
+  @apply text-text;
+}
+
+.char.incorrect {
+  @apply text-error border-b-2 border-error;
+}
+
+.char.extra {
+  @apply text-error-extra;
+}
+
+.caret {
+  @apply absolute w-[2px] h-[1.2em] bg-caret;
+  animation: blink 1s infinite;
+  z-index: 10;
+  will-change: transform;
+}
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+
+/* Smooth caret transition */
+.caret-container {
+  @apply absolute transition-all duration-100 ease-out;
+  will-change: transform;
+}
+
+.typing-container {
+  @apply max-w-5xl mx-auto px-8 py-12 min-h-screen flex flex-col;
+  contain: content;
+}
