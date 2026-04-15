@@ -75,39 +75,43 @@ export const useTypingTest = (words: string[], duration: number) => {
 
     setUserInput(value);
     
-    // Calculate stats
+    // Calculate stats efficiently
     const typedWords = value.split(' ');
+    const currentWordIdx = typedWords.length - 1;
+    
     let correctChars = 0;
     let totalErrors = 0;
-    let totalTypedChars = value.length;
+    const totalTypedChars = value.length;
 
-    typedWords.forEach((typedWord, wordIdx) => {
-      const targetWord = words[wordIdx];
-      if (!targetWord) return;
+    // We only need to calculate stats for the words typed so far
+    // To be even more efficient, we could cache previous words, 
+    // but O(currentWords) is already much better than O(totalWords)
+    for (let i = 0; i <= currentWordIdx; i++) {
+      const targetWord = words[i];
+      const typedWord = typedWords[i];
+      if (!targetWord) continue;
 
       // Compare characters within the word
-      for (let i = 0; i < typedWord.length; i++) {
-        if (i < targetWord.length) {
-          if (typedWord[i] === targetWord[i]) {
+      for (let j = 0; j < typedWord.length; j++) {
+        if (j < targetWord.length) {
+          if (typedWord[j] === targetWord[j]) {
             correctChars++;
           } else {
             totalErrors++;
           }
         } else {
-          // Extra characters are errors
           totalErrors++;
         }
       }
 
-      // If word is finished (not the current one), check for missing characters
-      if (wordIdx < typedWords.length - 1) {
+      // If word is finished, check for missing characters and count the space
+      if (i < currentWordIdx) {
         if (typedWord.length < targetWord.length) {
           totalErrors += (targetWord.length - typedWord.length);
         }
-        // Add space as a correct character if it was "typed" (by moving to next word)
-        correctChars++; 
+        correctChars++; // The space
       }
-    });
+    }
 
     const timeElapsed = (duration - timeLeft) || 1;
     const wpm = Math.round((correctChars / 5) / (timeElapsed / 60));

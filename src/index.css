@@ -34,6 +34,7 @@
 .char {
   @apply relative transition-colors duration-75;
   will-change: color;
+  text-rendering: optimizeSpeed;
 }
 
 .char.correct {
@@ -53,6 +54,7 @@
   animation: blink 1s infinite;
   z-index: 10;
   will-change: transform;
+  pointer-events: none;
 }
 
 @keyframes blink {

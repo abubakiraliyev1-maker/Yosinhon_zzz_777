@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useRef, memo } from 'react';
+import { useState, useEffect, useMemo, useRef, memo, RefObject } from 'react';
 import { wordLists } from './lib/wordLists';
 import { useTypingTest, TypingStats } from './hooks/useTypingTest';
 import { Keyboard, RotateCcw, Settings, BarChart2, Globe, Clock, Info } from 'lucide-react';
@@ -13,7 +13,7 @@ interface WordProps {
   isCurrent: boolean;
   isFinished: boolean;
   state: string;
-  currentWordRef: React.RefObject<HTMLDivElement | null>;
+  currentWordRef: RefObject<HTMLDivElement | null>;
 }
 
 const Word = memo(({ word, typedWord, isCurrent, isFinished, state, currentWordRef }: WordProps) => {
@@ -372,10 +372,12 @@ export default function App() {
                     const typedWords = userInput.split(' ');
                     const currentIdx = typedWords.length - 1;
                     
-                    return words.map((word, wordIdx) => {
-                      const distance = Math.abs(wordIdx - currentIdx);
-                      if (distance > 40) return null;
-
+                    // Windowing: only render words near the current index
+                    const startIdx = Math.max(0, currentIdx - 20);
+                    const endIdx = Math.min(words.length, currentIdx + 40);
+                    
+                    return words.slice(startIdx, endIdx).map((word, i) => {
+                      const wordIdx = startIdx + i;
                       return (
                         <Word 
                           key={wordIdx}
